@@ -1,0 +1,23 @@
+# Exclude multi-GB model weights and local vector storage
+models/
+qdrant_storage/
+docs/
+
+# Exclude backup and scratch compose files
+docker-compose-bkp*.yml
+docker-compose-old.yml
+docker-compose-working.yml
+
+# Exclude Python artifacts and environment files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+*.log
+
+# Local scratch scripts
+benchmark_router_v1.py
+gpu-metrics.py
+test-vllm.py
+vllm_model_download.py

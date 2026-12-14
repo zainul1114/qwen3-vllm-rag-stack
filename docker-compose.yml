@@ -1,0 +1,175 @@
+services:
+  vllm-llm:
+    image: vllm/vllm-openai:latest
+    container_name: vllm-qwen3-1.7b
+    restart: unless-stopped
+    ipc: host
+    networks:
+      vllm-net:
+        aliases:
+          - vllm-llm.local
+    volumes:
+      - ./models:/models:ro
+    environment:
+      - HF_HUB_OFFLINE=1
+      - TRANSFORMERS_OFFLINE=1
+    command:
+      - --model=/models/Qwen/Qwen3-1.7B
+      - --served-model-name=qwen3-1.7b
+      - --host=0.0.0.0
+      - --port=8000
+      - --dtype=bfloat16
+      - --gpu-memory-utilization=0.39
+      - --max-model-len=8192
+      - --reasoning-parser=qwen3
+      - --enable-prefix-caching
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 20s
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  vllm-embed:
+    image: vllm/vllm-openai:latest
+    container_name: vllm-qwen3-embed
+    restart: unless-stopped
+    ipc: host
+    networks:
+      vllm-net:
+        aliases:
+          - vllm-embed.local
+    depends_on:
+      vllm-llm:
+        condition: service_healthy
+    volumes:
+      - ./models:/models:ro
+    environment:
+      - HF_HUB_OFFLINE=1
+      - TRANSFORMERS_OFFLINE=1
+    command:
+      - --model=/models/Qwen/Qwen3-Embedding-0.6B
+      - --served-model-name=qwen3-embedding-0.6b
+      - --runner=pooling
+      - --host=0.0.0.0
+      - --port=8000
+      - --dtype=bfloat16
+      - --gpu-memory-utilization=0.27
+      - --max-model-len=2048
+      - --max-num-batched-tokens=2048
+      - --max-num-seqs=16
+      - --enforce-eager
+      - --hf-overrides={"is_matryoshka":true}
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 15s
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  vllm-rerank:
+    image: vllm/vllm-openai:latest
+    container_name: vllm-qwen3-rerank
+    restart: unless-stopped
+    ipc: host
+    networks:
+      vllm-net:
+        aliases:
+          - vllm-rerank.local
+    depends_on:
+      vllm-embed:
+        condition: service_healthy
+    volumes:
+      - ./models:/models:ro
+    environment:
+      - HF_HUB_OFFLINE=1
+      - TRANSFORMERS_OFFLINE=1
+    command:
+      - --model=/models/Qwen/Qwen3-Reranker-0.6B
+      - --served-model-name=qwen3-reranker-0.6b
+      - --runner=pooling
+      - --host=0.0.0.0
+      - --port=8000
+      - --dtype=bfloat16
+      - --gpu-memory-utilization=0.27
+      - --max-model-len=2048
+      - --max-num-batched-tokens=2048
+      - --max-num-seqs=16
+      - --enforce-eager
+      - --hf-overrides={"architectures":["Qwen3ForSequenceClassification"],"classifier_from_token":["no","yes"],"is_original_qwen3_reranker":true}
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 15s
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  vllm-router:
+    image: ghcr.io/vllm-project/production-stack/router:latest
+    container_name: vllm-router
+    restart: unless-stopped
+    networks:
+      - vllm-net
+    ports:
+      - "8002:8000"
+    depends_on:
+      vllm-llm:
+        condition: service_healthy
+      vllm-embed:
+        condition: service_healthy
+      vllm-rerank:
+        condition: service_healthy
+    command:
+      - --host=0.0.0.0
+      - --port=8000
+      - --service-discovery=static
+      - --static-backends=http://vllm-llm.local:8000,http://vllm-embed.local:8000,http://vllm-rerank.local:8000
+      - --static-models=qwen3-1.7b,qwen3-embedding-0.6b,qwen3-reranker-0.6b
+      - --routing-logic=roundrobin
+      - --log-level=info
+
+  azile-chat:
+    build:
+      context: ./streamlit
+      dockerfile: Dockerfile.streamlit
+    container_name: azile-chat
+    restart: unless-stopped
+    ports:
+      - "8507:8501"
+    environment:
+      # Use http://vllm-router:8000/v1 if vllm-router maps 8002:8000, or :8002 if it listens on 8002 internally
+      - OPENAI_BASE_URL=http://vllm-router:8000/v1
+    volumes:
+      - ./streamlit/streamlit_app.py:/app/streamlit_app.py
+      - ./streamlit/chat_sessions.json:/app/chat_sessions.json
+      - ./streamlit/users.json:/app/users.json
+      - ./streamlit/qdrant_storage:/app/qdrant_storage
+    depends_on:
+      - vllm-router
+    networks:
+      - vllm-net
+
+networks:
+  vllm-net:
+    driver: bridge

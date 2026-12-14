@@ -1,0 +1,140 @@
+{
+  "config": {
+    "url": "http://localhost:8002/v1",
+    "requests": 20,
+    "concurrency": 4,
+    "ttft_slo_ms": 250.0,
+    "tpot_slo_ms": 35.0
+  },
+  "results": {
+    "embeddings": [
+      {
+        "batch_size": 1,
+        "concurrency": 1,
+        "p50_ms": 13.79,
+        "p95_ms": 14.91,
+        "p99_ms": 15.94,
+        "rps": 71.62,
+        "texts_per_sec": 71.62,
+        "err_pct": 0.0
+      },
+      {
+        "batch_size": 16,
+        "concurrency": 4,
+        "p50_ms": 156.96,
+        "p95_ms": 162.18,
+        "p99_ms": 174.13,
+        "rps": 24.98,
+        "texts_per_sec": 399.64,
+        "err_pct": 0.0
+      }
+    ],
+    "rerank": [
+      {
+        "candidates": 8,
+        "concurrency": 1,
+        "p50_ms": 38.83,
+        "p95_ms": 39.81,
+        "p99_ms": 40.57,
+        "rps": 25.81,
+        "pairs_per_sec": 206.46,
+        "err_pct": 0.0
+      },
+      {
+        "candidates": 8,
+        "concurrency": 4,
+        "p50_ms": 88.31,
+        "p95_ms": 107.75,
+        "p99_ms": 107.89,
+        "rps": 43.25,
+        "pairs_per_sec": 346.02,
+        "err_pct": 0.0
+      }
+    ],
+    "chat": [
+      {
+        "mode": "think=OFF | COLD",
+        "concurrency": 1,
+        "ttft_p50_ms": 31.78,
+        "ttft_p95_ms": 32.19,
+        "tpot_p50_ms": 10.01,
+        "itl_p50_ms": 9.96,
+        "e2e_p50_ms": 641.18,
+        "out_tok_per_sec": 96.31,
+        "goodput_pct": 100.0,
+        "err_pct": 0.0
+      },
+      {
+        "mode": "think=OFF | WARM",
+        "concurrency": 1,
+        "ttft_p50_ms": 22.02,
+        "ttft_p95_ms": 22.25,
+        "tpot_p50_ms": 9.97,
+        "itl_p50_ms": 9.94,
+        "e2e_p50_ms": 625.12,
+        "out_tok_per_sec": 98.48,
+        "goodput_pct": 100.0,
+        "err_pct": 0.0
+      },
+      {
+        "mode": "think=OFF | WARM",
+        "concurrency": 4,
+        "ttft_p50_ms": 32.59,
+        "ttft_p95_ms": 35.39,
+        "tpot_p50_ms": 10.45,
+        "itl_p50_ms": 10.38,
+        "e2e_p50_ms": 562.01,
+        "out_tok_per_sec": 297.87,
+        "goodput_pct": 100.0,
+        "err_pct": 0.0
+      },
+      {
+        "mode": "think=ON | WARM",
+        "concurrency": 1,
+        "ttft_p50_ms": 32.05,
+        "ttft_p95_ms": 32.17,
+        "tpot_p50_ms": 9.99,
+        "itl_p50_ms": 10.02,
+        "e2e_p50_ms": 3238.15,
+        "out_tok_per_sec": 99.38,
+        "goodput_pct": 100.0,
+        "err_pct": 0.0
+      }
+    ],
+    "rag_e2e": [
+      {
+        "concurrency": 1,
+        "embed_p50_ms": 20.28,
+        "rerank_p50_ms": 39.59,
+        "llm_p50_ms": 253.75,
+        "total_p50_ms": 315.23,
+        "total_p95_ms": 319.45,
+        "rag_qps": 3.18,
+        "err_pct": 0.0
+      },
+      {
+        "concurrency": 4,
+        "embed_p50_ms": 34.73,
+        "rerank_p50_ms": 81.85,
+        "llm_p50_ms": 348.54,
+        "total_p50_ms": 459.81,
+        "total_p95_ms": 527.03,
+        "rag_qps": 7.81,
+        "err_pct": 0.0
+      }
+    ]
+  },
+  "gpu_telemetry": {
+    "available": true,
+    "gpu_name": "NVIDIA RTX A4000",
+    "samples": 139,
+    "vram_min_mib": 14807.0,
+    "vram_peak_mib": 14807.0,
+    "vram_total_mib": 16376.0,
+    "vram_peak_pct": 90.41890571568149,
+    "gpu_util_avg_pct": 97.38129496402878,
+    "gpu_util_peak_pct": 100.0,
+    "power_peak_w": 140.08,
+    "temp_peak_c": 78.0
+  }
+}

@@ -1,0 +1,80 @@
+# Single-GPU vLLM Production Stack (3 Qwen3 Models + vllm-router)
+
+Deploys **Qwen3-1.7B** (chat and reasoning), **Qwen3-Embedding-0.6B** (dense embeddings), and **Qwen3-Reranker-0.6B** (cross-encoder reranking) behind **`vllm-router`** (`ghcr.io/vllm-project/production-stack/router:latest`) on a single 16 GB NVIDIA RTX 4000 GPU.
+
+## Architecture & VRAM Allocation (15.61 GB Usable)
+
+| Service | Container Name | Model | Precision | VRAM Cap | Endpoint |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `vllm-llm` | `vllm-qwen3-1.7b` | `Qwen/Qwen3-1.7B` | BF16 | `0.39` (~6.1 GB) | `/v1/chat/completions` |
+| `vllm-embed` | `vllm-qwen3-embed` | `Qwen/Qwen3-Embedding-0.6B` | BF16 | `0.27` (~4.2 GB) | `/v1/embeddings` |
+| `vllm-rerank` | `vllm-qwen3-rerank` | `Qwen/Qwen3-Reranker-0.6B` | BF16 | `0.27` (~4.2 GB) | `/v1/rerank` |
+| `vllm-router` | `vllm-router` | Static Discovery Router | CPU | Host port `8002` | Unified OpenAI-compatible API |
+
+## Repository Files
+
+* `docker-compose.yml` — Sequential health-checked startup for all 3 vLLM engines on `vllm-net` (`.local` aliases) + `vllm-router` exposed on port `8002`.
+* `smoke_test_router.py` — Functional health and semantic ordering check across `/v1/models`, `/v1/embeddings`, `/v1/rerank`, and `/v1/chat/completions`.
+* `benchmark_router.py` — Tabular throughput/latency suite (P50/P95/P99, TTFT, TPOT, ITL, Goodput %, live `nvidia-smi` telemetry, and metrics glossary).
+* `rag_qdrant.py` — Persistent local RAG pipeline using Qdrant (`./qdrant_storage`) for `.pdf`, `.md`, and `.txt` ingestion, dense retrieval, reranking, and cited generation.
+* `requirements.txt` — Python client dependencies.
+* `.gitignore` — Excludes multi-GB model weights (`models/`), vector storage (`qdrant_storage/`), and backup YAML files from Git.
+
+---
+
+## Part 1: Clone & Serve the 3 Models via `vllm-router`
+
+1. **Clone the repository and download the 3 Qwen3 models into `./models/Qwen/`:**
+   ```bash
+   git clone https://github.com/zainul1114/single-gpu-vllm-stack.git
+   cd single-gpu-vllm-stack
+
+   pip install -U huggingface_hub
+   hf download Qwen/Qwen3-1.7B --local-dir ./models/Qwen/Qwen3-1.7B
+   hf download Qwen/Qwen3-Embedding-0.6B --local-dir ./models/Qwen/Qwen3-Embedding-0.6B
+   hf download Qwen/Qwen3-Reranker-0.6B --local-dir ./models/Qwen/Qwen3-Reranker-0.6B
+   ```
+
+2. **Launch all 4 containers** (`vllm-llm` -> `vllm-embed` -> `vllm-rerank` -> `vllm-router` on host port `8002`):
+   ```bash
+   docker compose up -d
+   ```
+
+3. **Verify container health and registered router models:**
+   ```bash
+   docker compose ps
+   curl http://localhost:8002/v1/models
+   ```
+   Confirm `qwen3-1.7b`, `qwen3-embedding-0.6b`, and `qwen3-reranker-0.6b` are listed.
+
+---
+
+## Part 2: Smoke-Test, Benchmark & Run Persistent RAG
+
+1. **Install Python dependencies:**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+2. **Run the endpoint smoke test (`http://localhost:8002/v1`):**
+   ```bash
+   python3 smoke_test_router.py
+   ```
+
+3. **Run the tabular benchmark suite with live GPU telemetry:**
+   ```bash
+   # Full benchmark + save JSON baseline
+   python3 benchmark_router.py --json-out rtx4000_baseline.json
+
+   # High-concurrency stress test on Chat LLM and E2E RAG stages
+   python3 benchmark_router.py --stages chat,rag --concurrency 8 --requests 32
+
+   # Print full forms and definitions for all metrics (TTFT, TPOT, ITL, P50/P95/P99, etc.)
+   python3 benchmark_router.py --glossary
+   ```
+   ![vLLM Router Benchmark Results](./images/vllm-benchmark.png)   
+
+4. **Run the persistent Qdrant RAG pipeline** (using `base_url="http://localhost:8002/v1"`):
+   ```bash
+   python3 rag_qdrant.py
+   ```
