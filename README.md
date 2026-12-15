@@ -1,4 +1,4 @@
-# Single-GPU vLLM Production Stack (3 Qwen3 Models + vllm-router)
+#  qwen3-vllm-rag-stackS (3 Qwen3 Models + vllm-router + Streamlit )
 
 Deploys **Qwen3-1.7B** (chat and reasoning), **Qwen3-Embedding-0.6B** (dense embeddings), and **Qwen3-Reranker-0.6B** (cross-encoder reranking) behind **`vllm-router`** (`ghcr.io/vllm-project/production-stack/router:latest`) on a single 16 GB NVIDIA RTX 4000 GPU.
 
@@ -26,8 +26,8 @@ Deploys **Qwen3-1.7B** (chat and reasoning), **Qwen3-Embedding-0.6B** (dense emb
 
 1. **Clone the repository and download the 3 Qwen3 models into `./models/Qwen/`:**
    ```bash
-   git clone https://github.com/zainul1114/single-gpu-vllm-stack.git
-   cd single-gpu-vllm-stack
+   git clone https://github.com/zainul1114/qwen3-vllm-rag-stack.git
+   cd qwen3-vllm-rag-stack
 
    pip install -U huggingface_hub
    hf download Qwen/Qwen3-1.7B --local-dir ./models/Qwen/Qwen3-1.7B
@@ -78,3 +78,10 @@ Deploys **Qwen3-1.7B** (chat and reasoning), **Qwen3-Embedding-0.6B** (dense emb
    ```bash
    python3 rag_qdrant.py
    ```
+
+---
+
+## Part 3: Streamlit Integartion with vLLM
+
+
+   ![Streamlit Documentation](./streamlit/README.md)   
