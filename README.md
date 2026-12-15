@@ -81,7 +81,22 @@ Deploys **Qwen3-1.7B** (chat and reasoning), **Qwen3-Embedding-0.6B** (dense emb
 
 ---
 
-## Part 3: Streamlit Integartion with vLLM
+## Stack Components & Guides
 
+| Component | Directory / Service | Port | Documentation |
+| :--- | :--- | :--- | :--- |
+| **vLLM 3-Model Inference & Router** | `vllm-llm`, `vllm-embed`, `vllm-rerank`, `vllm-router` | `8002` | Root `README.md` |
+| **Azile Chat Web UI & Local RAG** | [`streamlit/`](./streamlit/) (`azile-chat`) | `8507` | **[`streamlit/README.md`](./streamlit/README.md)** |
 
-   ![Streamlit Documentation](./streamlit/README.md)   
+---
+
+## Web UI — Azile Chat (`streamlit/`)
+
+The repository includes **Azile Chat**, a multi-user Streamlit web interface running on port `8507` with PBKDF2-SHA256 login, task modes, live token/latency telemetry, and local Qdrant RAG integration.
+
+* **Quick Start (Docker Compose):**
+  ```bash
+  docker compose up -d --build azile-chat
+  ```
+* **Access URL:** `http://<SERVER_IP>:8507` (default seeded login: `azileadmin` / `AzileAdmin`)
+* **Full Frontend Documentation:** See **[Azile Chat Streamlit Guide (`streamlit/README.md`)](./streamlit/README.md)** for architecture diagrams, authentication setup, RAG ingestion details, and UI screenshots.   
