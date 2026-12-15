@@ -100,3 +100,5 @@ The repository includes **Azile Chat**, a multi-user Streamlit web interface run
   ```
 * **Access URL:** `http://<SERVER_IP>:8507` (default seeded login: `azileadmin` / `AzileAdmin`)
 * **Full Frontend Documentation:** See **[Azile Chat Streamlit Guide (`streamlit/README.md`)](./streamlit/README.md)** for architecture diagrams, authentication setup, RAG ingestion details, and UI screenshots.   
+
+![vLLM Router Benchmark Results](./images/streamlit_1.png)
