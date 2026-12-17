@@ -1,0 +1,86 @@
+groups:
+  - name: azile_rag_alerts
+    interval: 15s
+    rules:
+      - alert: VLLMTargetDown
+        expr: up{job=~"vllm-llm|vllm-embed|vllm-rerank"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          stack: azile-rag
+        annotations:
+          summary: "vLLM target {{ $labels.model }} is down"
+          description: "Prometheus cannot scrape {{ $labels.job }} ({{ $labels.instance }}) for more than 1 minute."
+
+      - alert: QdrantTargetDown
+        expr: up{job="azile-qdrant"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          stack: azile-rag
+        annotations:
+          summary: "Qdrant vector store is down"
+          description: "Prometheus cannot scrape azile-qdrant ({{ $labels.instance }}) for more than 1 minute."
+
+      - alert: VLLMHighKVCacheUsage
+        expr: (vllm:kv_cache_usage_perc * 100) > 85
+        for: 2m
+        labels:
+          severity: warning
+          stack: azile-rag
+        annotations:
+          summary: "High KV cache usage on {{ $labels.model }}"
+          description: "KV cache usage on {{ $labels.model }} has been above 85% (currently {{ printf \"%.1f\" $value }}%) for 2 minutes."
+
+      - alert: VLLMCriticalKVCacheUsage
+        expr: (vllm:kv_cache_usage_perc * 100) > 95
+        for: 1m
+        labels:
+          severity: critical
+          stack: azile-rag
+        annotations:
+          summary: "Critical KV cache usage on {{ $labels.model }}"
+          description: "KV cache usage on {{ $labels.model }} is at {{ printf \"%.1f\" $value }}% (>95%), risking request queueing or preemption."
+
+  - name: azile_gpu_alerts
+    interval: 15s
+    rules:
+      - alert: GPUHighTemperature
+        expr: DCGM_FI_DEV_GPU_TEMP_CELSIUS > 78
+        for: 2m
+        labels:
+          severity: warning
+          stack: azile-rag
+        annotations:
+          summary: "High GPU temperature on GPU {{ $labels.gpu }} ({{ $labels.modelName }})"
+          description: "GPU temperature has been above 78°C (currently {{ printf \"%.0f\" $value }}°C) for 2 minutes."
+
+      - alert: GPUCriticalTemperature
+        expr: DCGM_FI_DEV_GPU_TEMP_CELSIUS > 85
+        for: 1m
+        labels:
+          severity: critical
+          stack: azile-rag
+        annotations:
+          summary: "Critical GPU temperature on GPU {{ $labels.gpu }} ({{ $labels.modelName }})"
+          description: "GPU temperature is {{ printf \"%.0f\" $value }}°C (>85°C), risking thermal throttling or shutdown."
+
+      - alert: GPUHighVRAMUsage
+        expr: (DCGM_FI_DEV_FB_USED_BYTES / DCGM_FI_DEV_FB_CAPACITY_BYTES) * 100 > 95
+        for: 2m
+        labels:
+          severity: warning
+          stack: azile-rag
+        annotations:
+          summary: "High VRAM usage on GPU {{ $labels.gpu }} ({{ $labels.modelName }})"
+          description: "Framebuffer memory usage is at {{ printf \"%.1f\" $value }}% (>95%) for 2 minutes."
+
+      - alert: GPURowRemapFailed
+        expr: DCGM_FI_DEV_ROW_REMAP_FAILED > 0
+        for: 1m
+        labels:
+          severity: critical
+          stack: azile-rag
+        annotations:
+          summary: "GPU row remapping failed on GPU {{ $labels.gpu }} ({{ $labels.modelName }})"
+          description: "NVIDIA DCGM reports a failed memory row remap (value: {{ $value }}). Schedule hardware inspection."

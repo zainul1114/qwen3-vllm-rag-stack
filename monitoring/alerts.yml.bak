@@ -1,0 +1,43 @@
+groups:
+  - name: azile_rag_alerts
+    interval: 15s
+    rules:
+      - alert: VLLMTargetDown
+        expr: up{job=~"vllm-llm|vllm-embed|vllm-rerank"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          stack: azile-rag
+        annotations:
+          summary: "vLLM target {{ $labels.model }} is down"
+          description: "Prometheus cannot scrape {{ $labels.job }} ({{ $labels.instance }}) for more than 1 minute."
+
+      - alert: QdrantTargetDown
+        expr: up{job="azile-qdrant"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          stack: azile-rag
+        annotations:
+          summary: "Qdrant vector store is down"
+          description: "Prometheus cannot scrape azile-qdrant ({{ $labels.instance }}) for more than 1 minute."
+
+      - alert: VLLMHighKVCacheUsage
+        expr: (vllm:kv_cache_usage_perc * 100) > 85
+        for: 2m
+        labels:
+          severity: warning
+          stack: azile-rag
+        annotations:
+          summary: "High KV cache usage on {{ $labels.model }}"
+          description: "KV cache usage on {{ $labels.model }} has been above 85% (currently {{ printf \"%.1f\" $value }}%) for 2 minutes."
+
+      - alert: VLLMCriticalKVCacheUsage
+        expr: (vllm:kv_cache_usage_perc * 100) > 95
+        for: 1m
+        labels:
+          severity: critical
+          stack: azile-rag
+        annotations:
+          summary: "Critical KV cache usage on {{ $labels.model }}"
+          description: "KV cache usage on {{ $labels.model }} is at {{ printf \"%.1f\" $value }}% (>95%), risking request queueing or preemption."
