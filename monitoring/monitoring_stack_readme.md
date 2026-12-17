@@ -39,7 +39,11 @@ docker exec azile-prometheus promtool check rules /etc/prometheus/alerts.yml
 docker compose up -d prometheus grafana dcgm-exporter cadvisor
 
 ```
-
+## vLLM & Qdrant RAG
 ![vLLM Qdrant RAG](../images/vllm_qdrant_rag.png)
+
+## Docker Compose Stack
 ![Docker Compose Stack](../images/vllm_compose_stack.png)
+
+## NVIDIA RTX A4000 (DCGM Full Metrics)
 ![DCGM Metrics](../images/DCGM_Metrics.png)
