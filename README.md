@@ -107,4 +107,4 @@ The repository includes **Azile Chat**, a multi-user Streamlit web interface run
 
 Full-stack monitoring for the 3-model vLLM + Qdrant RAG deployment on a single **NVIDIA RTX A4000** GPU.
 
-* **Full Frontend Documentation:** See **[Azile Chat Streamlit Guide (`monitoring/monitoring_stack_readme.md`)](.monitoring/monitoring_stack_readme.md)**
+* **Full Frontend Documentation:** See **[Azile Chat - Full-stack monitoring Guide (`monitoring/monitoring_stack_readme.md`)](./monitoring/monitoring_stack_readme.md)**
