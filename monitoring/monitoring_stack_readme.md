@@ -37,4 +37,9 @@ docker exec azile-prometheus promtool check rules /etc/prometheus/alerts.yml
 
 # Restart monitoring services
 docker compose up -d prometheus grafana dcgm-exporter cadvisor
+
 ```
+
+![vLLM Router Benchmark Results](../images/vllm_qdrant_rag.png)
+![vLLM Router Benchmark Results](./images/vllm_compose_stack.png)
+![vLLM Router Benchmark Results](./images/DCGM_Metrics.png)

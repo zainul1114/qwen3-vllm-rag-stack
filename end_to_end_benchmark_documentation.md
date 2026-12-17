@@ -39,3 +39,6 @@ Results are printed as an aligned terminal table and saved to `benchmark_results
 | `rag-3model` | 2 | 1.41 | 0.042s | 0.043s | 1.415s | 1.418s | 97.8 | 21.0 | 2.1 | 47.0 | 100.0% | 76.0 | 139.8 | 2.6% |
 | `rag-3model` | 4 | 2.56 | 0.064s | 0.093s | 1.564s | 1.581s | 93.8 | 31.9 | 2.3 | 88.4 | 100.0% | 76.0 | 139.8 | 2.6% |
 | `rag-3model` | 8 | 3.69 | 0.077s | 0.102s | 1.740s | 1.881s | 89.1 | 34.9 | 4.0 | 125.5 | 100.0% | 76.0 | 139.8 | 2.6% |
+
+
+![Benchmark Results](./images/end-to-end-benchmark.png)
