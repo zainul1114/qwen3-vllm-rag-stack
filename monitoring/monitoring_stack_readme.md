@@ -40,6 +40,6 @@ docker compose up -d prometheus grafana dcgm-exporter cadvisor
 
 ```
 
-![vLLM Router Benchmark Results](../images/vllm_qdrant_rag.png)
-![vLLM Router Benchmark Results](./images/vllm_compose_stack.png)
-![vLLM Router Benchmark Results](./images/DCGM_Metrics.png)
+![vLLM Qdrant RAG](../images/vllm_qdrant_rag.png)
+![Docker Compose Stack](../images/vllm_compose_stack.png)
+![DCGM Metrics](../images/DCGM_Metrics.png)
