@@ -102,3 +102,9 @@ The repository includes **Azile Chat**, a multi-user Streamlit web interface run
 * **Full Frontend Documentation:** See **[Azile Chat Streamlit Guide (`streamlit/README.md`)](./streamlit/README.md)** for architecture diagrams, authentication setup, RAG ingestion details, and UI screenshots.   
 
 ![vLLM Router Benchmark Results](./images/streamlit_1.png)
+
+# Azile Chat — Observability & Monitoring Stack
+
+Full-stack monitoring for the 3-model vLLM + Qdrant RAG deployment on a single **NVIDIA RTX A4000** GPU.
+
+* **Full Frontend Documentation:** See **[Azile Chat Streamlit Guide (`monitoring/monitoring_stack_readme.md`)](.monitoring/monitoring_stack_readme.md)**
