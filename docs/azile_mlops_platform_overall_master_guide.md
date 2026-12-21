@@ -6,26 +6,7 @@ This master guide provides an end-to-end overview of the **Azile Unified MLOps P
 
 ## 1. Platform Overview
 
-```mermaid
-flowchart TB
-    P1["Phase 1: Access, Portal & Identity\n(Nginx :8741, Keycloak SSO, oauth2-proxy, Portal UI)"]
-    P2["Phase 2: vLLM & vLLM-Router\n(RTX A4000 GPU Inference, Routing, Embeddings)"]
-    P3["Phase 3: Dev & MLOps CI/CD\n(JupyterHub, Gitea, azile-ci-runner:ml-v1)"]
-    P4["Phase 4: Registry, LLM Gateway & Serving\n(MLflow @champion, LiteLLM, azile-xgb-api, azile-anomaly-api)"]
-    P5["Phase 5: Observability & Storage\n(Pushgateway, Prometheus, Alerts, cAdvisor, PostgreSQL, Bind Mounts)"]
-    P6["Phase 6: Unified Visualization\n(Grafana Dashboards — Root & Provisioned Folders)"]
-
-    P1 --> P3
-    P1 --> P4
-    P1 --> P6
-    P3 --> P4
-    P4 --> P2
-    P3 --> P5
-    P4 --> P5
-    P2 --> P5
-    P5 --> P6
-```
-
+![end-to-end-architecture](./images/end-to-end-arch.png)
 ---
 
 ## 2. Phase-Wise Document Index

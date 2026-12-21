@@ -1,6 +1,6 @@
 # Phase 1: Access, Portal & Identity Layer
 
-This phase establishes a single secure entry point (`http://10.75.22.61:8741`) for all Azile MLOps services using **Nginx (`azile-nginx`)**, **Keycloak (`realm: azile`)**, **OAuth2-Proxy (`azile-oauth2-proxy`)**, and the **Azile Unified Portal (`portal/index.html`)**.
+This phase establishes a single secure entry point (`http://192.168.232.50:8741`) for all Azile MLOps services using **Nginx (`azile-nginx`)**, **Keycloak (`realm: azile`)**, **OAuth2-Proxy (`azile-oauth2-proxy`)**, and the **Azile Unified Portal (`portal/index.html`)**.
 
 ---
 

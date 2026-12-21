@@ -1,6 +1,6 @@
 # Azile Unified MLOps Platform — Pipeline Architecture, Deployment & End-to-End Test Cases
 
-This document covers the MLOps-aware CI/CD pipeline, full deployment steps, model promotion workflow, serving architecture, and end-to-end test cases for **scikit-learn** and **XGBoost** on **`blraihub`** (`http://10.75.22.61:8741`).
+This document covers the MLOps-aware CI/CD pipeline, full deployment steps, model promotion workflow, serving architecture, and end-to-end test cases for **scikit-learn** and **XGBoost** on **`azilehub`** (`http://192.168.232.50:8741`).
 
 ---
 
