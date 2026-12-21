@@ -6,8 +6,7 @@ This master guide provides an end-to-end overview of the **Azile Unified MLOps P
 
 ## 1. Platform Overview
 
-![end-to-end-architecture](./images/end-to-end-arch.png)
----
+![end-to-end-architecture](../images/end-to-end-arch.png)
 
 ## 2. Phase-Wise Document Index
 
