@@ -21,3 +21,14 @@ benchmark_router_v1.py
 gpu-metrics.py
 test-vllm.py
 vllm_model_download.py
+
+# Archives & local backups
+*.zip
+*.bak
+*.old
+*.before_*
+*.new_backup
+
+# Runtime user & chat state
+streamlit/users.json*
+streamlit/chat_sessions.json*
