@@ -1,4 +1,4 @@
-#  qwen3-vllm-rag-stackS (3 Qwen3 Models + vllm-router + Streamlit )
+#  qwen3-vllm-rag-stack (3 Qwen3 Models + vllm-router + vLLM + Streamlit (ChatBot) )
 
 Deploys **Qwen3-1.7B** (chat and reasoning), **Qwen3-Embedding-0.6B** (dense embeddings), and **Qwen3-Reranker-0.6B** (cross-encoder reranking) behind **`vllm-router`** (`ghcr.io/vllm-project/production-stack/router:latest`) on a single 16 GB NVIDIA RTX 4000 GPU.
 
